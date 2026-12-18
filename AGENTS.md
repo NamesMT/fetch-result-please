@@ -102,6 +102,6 @@ setup (publish once by hand first) is in the README.
 ## Gotchas
 
 - Use native `Response` fixtures in tests so the release gate works offline.
-- `dist/` is built, never committed, and `files` ships only it; `prepublishOnly` rebuilds, so `npm publish` builds twice.
+- `dist/` is built, never committed, and `files` ships only it; `prepack` builds it for both packing and publishing.
 - The release workflow uses Node 24 for `npm publish --provenance`; the other workflows use Node 22.
 - No `release` script on purpose — publishing locally would skip provenance; use the workflow.
