@@ -41,3 +41,20 @@ describe('fetchRP', () => {
 it('reports a missing response', () => {
   expect(createFetchError()).toMatchInlineSnapshot(`[DetailedError: <no response>]`)
 })
+
+it.each(['image/svg+xml', 'application/xhtml+xml', 'application/atom+xml'])('reads %s as text', async (type) => {
+  const response = new Response('<doc/>', { headers: { 'Content-Type': type } })
+  await expect(fetchRP(response)).resolves.toBe('<doc/>')
+})
+
+it('parses a non-extensible response without storing data on it', async () => {
+  const response = Object.preventExtensions(Response.json({ id: 1 }))
+  await expect(fetchRP(response)).resolves.toEqual({ id: 1 })
+  expect(Object.hasOwn(response, '_data')).toBe(false)
+})
+
+it('keeps error details separate from response metadata', async () => {
+  const response = Object.assign(Response.json({ reason: 'invalid' }, { status: 400 }), { _data: 'original' })
+  await expect(fetchRP(response)).rejects.toMatchObject({ detail: { data: { reason: 'invalid' } } })
+  expect(response._data).toBe('original')
+})

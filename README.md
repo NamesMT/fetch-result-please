@@ -65,7 +65,7 @@ const result: { id: number } = await fetchRP(fetchTodo())
 const blobResult: Blob = await fetchRP(fetchTodo(), { detectResponseType: () => 'blob' })
 ```
 
-Media type detection ignores case and parameters, so `Text/Plain; charset=UTF-8` returns a string.
+Media type detection ignores case and parameters, so `Text/Plain; charset=UTF-8` returns a string. Structured XML types such as `image/svg+xml` also return strings. Parsing consumes the body without adding or overwriting response properties.
 
 ## Releasing
 

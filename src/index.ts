@@ -23,33 +23,24 @@ export interface FetchRPOptions {
  * Optionally, customize the behaviors via `options` {@link FetchRPOptions}.
  */
 export async function fetchRP(fetchRes: Awaitable<Response>, options?: FetchRPOptions): Promise<any> {
-  const _fetchRes = (await fetchRes) as unknown as Response & { _data: any }
-
-  const hasBody = _fetchRes.body && !nullBodyResponses.has(_fetchRes.status)
-
-  if (hasBody) {
-    const responseType = (options?.detectResponseType ?? detectResponseType)(_fetchRes)
-
-    // We override the `.json()` method to parse the body more securely with `destr`
-    switch (responseType) {
-      case 'json': {
-        const data = await _fetchRes.text()
-        _fetchRes._data = destr(data)
-        break
-      }
-      default: {
-        _fetchRes._data = await _fetchRes[responseType]()
-      }
-    }
+  const response = await fetchRes
+  let data: unknown
+  if (response.body && !nullBodyResponses.has(response.status)) {
+    const type = (options?.detectResponseType ?? detectResponseType)(response)
+    data = type === 'json' ? destr(await response.text()) : await response[type]()
   }
 
-  if (!_fetchRes.ok)
-    throw createFetchError(_fetchRes)
+  if (!response.ok)
+    throw responseError(response, data)
 
-  return _fetchRes._data
+  return data
 }
 
 export function createFetchError(fetchRes?: Response): DetailedError {
+  return responseError(fetchRes, (fetchRes as Response & { _data?: unknown } | undefined)?._data)
+}
+
+function responseError(fetchRes: Response | undefined, data: unknown): DetailedError {
   const statusStr = fetchRes
     ? `${fetchRes.status} ${fetchRes.statusText}`
     : '<no response>'
@@ -59,8 +50,7 @@ export function createFetchError(fetchRes?: Response): DetailedError {
   return new DetailedError(message, {
     statusCode: fetchRes?.status,
     detail: {
-      // @ts-expect-error _data does not exists on `Response`
-      data: fetchRes?._data,
+      data,
       statusText: fetchRes?.statusText,
     },
   })
@@ -91,7 +81,7 @@ export function detectResponseType(response: Response): 'json' | 'text' | 'blob'
     return 'json'
   }
 
-  if (textTypes.has(contentType) || contentType.startsWith('text/')) {
+  if (textTypes.has(contentType) || contentType.endsWith('+xml') || contentType.startsWith('text/')) {
     return 'text'
   }
 
