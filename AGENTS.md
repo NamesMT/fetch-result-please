@@ -101,8 +101,7 @@ setup (publish once by hand first) is in the README.
 
 ## Gotchas
 
-- The suite makes real network calls (`jsonplaceholder.typicode.com`, `httpbin.org`), so the gate can
-  fail when the network is down or those services misbehave — not because of a code change.
+- Use native `Response` fixtures in tests so the release gate works offline.
 - `dist/` is built, never committed, and `files` ships only it; `prepublishOnly` rebuilds, so `npm publish` builds twice.
 - The release workflow uses Node 24 for `npm publish --provenance`; the other workflows use Node 22.
 - No `release` script on purpose — publishing locally would skip provenance; use the workflow.

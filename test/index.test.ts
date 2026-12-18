@@ -1,48 +1,43 @@
 import { createFetchError, fetchRP } from '#src/index.js'
 import { describe, expect, it } from 'vitest'
 
-const fetchTodo = () => fetch('https://jsonplaceholder.typicode.com/todos/1')
-
-const fetchHttpBinWithStatus = (statusCode: number) => fetch(`https://httpbin.org/status/${statusCode}`)
-
-describe('fast smoketests', () => {
-  it('should auto parse the json', async () => {
-    // Expect
-    expect(await fetchRP(fetchTodo())).toMatchInlineSnapshot(`
-      {
-        "completed": false,
-        "id": 1,
-        "title": "delectus aut autem",
-        "userId": 1,
-      }
-    `)
+describe('fetchRP', () => {
+  it('parses a promised JSON response', async () => {
+    const todo = { id: 1, completed: false }
+    expect(await fetchRP(Promise.resolve(Response.json(todo)))).toEqual(todo)
   })
 
-  it('should be able to force a specific response type', async () => {
-    // Expect
-    expect(await fetchRP(fetchTodo(), { detectResponseType: () => 'blob' })).toMatchInlineSnapshot(`
-      Blob {
-        Symbol(kHandle): Blob {},
-        Symbol(kLength): 83,
-        Symbol(kType): "application/json;charset=utf-8",
-      }
-    `)
+  it('lets the caller override JSON detection', async () => {
+    const blob = await fetchRP(Response.json({ id: 1 }), { detectResponseType: () => 'blob' })
+    expect(blob).toBeInstanceOf(Blob)
+    expect(blob.type).toBe('application/json')
+    expect(await blob.text()).toBe('{"id":1}')
   })
 
-  it('should throw if the response is not ok - 404', async () => {
-    // Expect
-    await expect(fetchRP(fetchHttpBinWithStatus(404))).rejects.toThrowErrorMatchingInlineSnapshot(`[DetailedError: 404 NOT FOUND]`)
+  it.each([[404, 'Not Found'], [500, 'Internal Server Error']] as const)('reports HTTP %i', async (status, statusText) => {
+    const response = Response.json({ reason: 'failed' }, { status, statusText })
+    await expect(fetchRP(response)).rejects.toMatchObject({
+      message: `${status} ${statusText}`,
+      statusCode: status,
+      detail: { data: { reason: 'failed' }, statusText },
+    })
   })
 
-  it('should throw if the response is not ok - 500', async () => {
-    // Expect
-    await expect(fetchRP(fetchHttpBinWithStatus(500))).rejects.toThrowErrorMatchingInlineSnapshot(`[DetailedError: 500 INTERNAL SERVER ERROR]`)
+  it('skips parsing an empty response', async () => {
+    await expect(fetchRP(new Response(null, { status: 204 }))).resolves.toBeUndefined()
+  })
+
+  it('recognizes text media types regardless of case or parameters', async () => {
+    const response = new Response('hello', { headers: { 'Content-Type': 'Text/Plain ; charset=UTF-8' } })
+    await expect(fetchRP(response)).resolves.toBe('hello')
+  })
+
+  it('keeps binary data as a blob', async () => {
+    const response = new Response('bytes', { headers: { 'Content-Type': 'application/octet-stream' } })
+    expect(await fetchRP(response)).toBeInstanceOf(Blob)
   })
 })
 
-describe('some other coverage stuff', () => {
-  it('should be able to create empty fetch error', async () => {
-    // Expect
-    expect(createFetchError()).toMatchInlineSnapshot(`[DetailedError: <no response>]`)
-  })
+it('reports a missing response', () => {
+  expect(createFetchError()).toMatchInlineSnapshot(`[DetailedError: <no response>]`)
 })
