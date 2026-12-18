@@ -1,0 +1,6 @@
+overrides:
+  is-core-module: npm:@nolyfill/is-core-module@^1.0.39
+allowBuilds:
+  esbuild: true
+  simple-git-hooks: true
+  unrs-resolver: true
