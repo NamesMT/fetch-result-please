@@ -71,6 +71,8 @@ Media type detection ignores case and parameters, so `Text/Plain; charset=UTF-8`
 
 Run `pnpm install` before checking a version locally. Use a higher SemVer without a leading `v` or build metadata. For example, `1.0.0-rc.10` follows `1.0.0-rc.2`.
 
+Prereleases are marked on GitHub and published to npm under `next`, leaving `latest` unchanged.
+
 Releases are version-first and manual. Go to **Actions → Release → Run workflow**, enter the version to ship (without a leading `v`, e.g. `0.3.0`) and run it. The workflow:
 
 1. checks the version is greater than `package.json`'s current one,
