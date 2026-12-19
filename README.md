@@ -73,6 +73,8 @@ Run `pnpm install` before checking a version locally. Use a higher SemVer withou
 
 Prereleases are marked on GitHub and published to npm under `next`, leaving `latest` unchanged.
 
+If npm publication fails after the GitHub release, check npm for the exact version and any pending approvals. Once you confirm the upload failed, dispatch **Release** on `main` with the same version and **publish-only**. Select **dry-run** as well to check the retry without uploading. Only the release workflow and repository URL may differ from the tag.
+
 Releases are version-first and manual. Go to **Actions → Release → Run workflow**, enter the version to ship (without a leading `v`, e.g. `0.3.0`) and run it. The workflow:
 
 1. checks the version is greater than `package.json`'s current one,
