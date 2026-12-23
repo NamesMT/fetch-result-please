@@ -98,8 +98,8 @@ describe('unreadable bodies', () => {
     await expect(fetchRP(response, { detectResponseType: () => 'formData' })).rejects.toMatchObject({ statusCode: 500 })
   })
 
-  it('still reports a cancelled request as cancelled', async () => {
-    const abort = new DOMException('Aborted', 'AbortError')
+  it.each(['AbortError', 'TimeoutError'])('still reports a cancelled request as %s', async (name) => {
+    const abort = new DOMException('Aborted', name)
     await expect(fetchRP(brokenResponse(abort, 502))).rejects.toBe(abort)
   })
 

@@ -66,7 +66,7 @@ const blobResult: Blob = await fetchRP(fetchTodo(), { detectResponseType: () => 
 
 Media type detection ignores case and parameters, so `Text/Plain; charset=UTF-8` returns a string. Structured XML types such as `image/svg+xml` also return strings. Parsing consumes the body without adding or overwriting response properties.
 
-A non-ok response rejects with a `DetailedError`: `statusCode` holds the status and `detail.data` the parsed body. If the body cannot be read, `detail.data` is `undefined` and `cause` holds the reason. A request aborted while its body is read rejects with the `AbortError` instead.
+A non-ok response rejects with a `DetailedError`: `statusCode` holds the status and `detail.data` the parsed body. If the body cannot be read, `detail.data` is `undefined` and `cause` holds the reason. An `AbortError` or `TimeoutError` while the body is read is rethrown. A custom abort reason becomes `cause`.
 
 ## Releasing
 

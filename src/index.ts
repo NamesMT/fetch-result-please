@@ -38,7 +38,7 @@ export async function fetchRP(fetchRes: Awaitable<Response>, options?: FetchRPOp
       parsedData.set(response, data)
     }
     catch (error) {
-      if (response.ok || (error as Error | undefined)?.name === 'AbortError')
+      if (response.ok || ['AbortError', 'TimeoutError'].includes((error as Error | undefined)?.name ?? ''))
         throw error
       cause = error
     }
