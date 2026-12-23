@@ -28,16 +28,41 @@ export interface FetchRPOptions {
 export async function fetchRP(fetchRes: Awaitable<Response>, options?: FetchRPOptions): Promise<any> {
   const response = await fetchRes
   let data: unknown
+  let cause: unknown
   if (response.body && !nullBodyResponses.has(response.status)) {
     const type = (options?.detectResponseType ?? detectResponseType)(response)
-    data = type === 'json' ? destr(await response.text()) : await response[type]()
-    parsedData.set(response, data)
+    try {
+      data = response.ok ? await readBody(response, type) : await readErrorBody(response, type)
+      parsedData.set(response, data)
+    }
+    catch (error) {
+      if (response.ok || (error as Error | undefined)?.name === 'AbortError')
+        throw error
+      cause = error
+    }
   }
 
-  if (!response.ok)
-    throw createFetchError(response)
+  if (!response.ok) {
+    const error = createFetchError(response)
+    if (cause)
+      error.cause = cause
+    throw error
+  }
 
   return data
+}
+
+async function readBody(response: Response, type: PossibleResponseTypes): Promise<unknown> {
+  return type === 'json' ? destr(await response.text()) : response[type]()
+}
+
+async function readErrorBody(response: Response, type: PossibleResponseTypes): Promise<unknown> {
+  if (type !== 'formData')
+    return readBody(response, type)
+
+  // Errors are rarely form data, and a failed `formData()` still consumes the body.
+  const copy = response.clone()
+  return readBody(response, type).catch(() => readBody(copy, detectResponseType(copy)))
 }
 
 export function createFetchError(fetchRes?: Response): DetailedError {

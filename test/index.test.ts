@@ -70,3 +70,41 @@ it('uses the data ofetch stores on its responses', () => {
   const response = Object.assign(new Response(null, { status: 400 }), { _data: { reason: 'invalid' } })
   expect(createFetchError(response).detail.data).toEqual({ reason: 'invalid' })
 })
+
+describe('unreadable bodies', () => {
+  function brokenResponse(error: unknown, status: number) {
+    const body = new ReadableStream({ start: controller => controller.error(error) })
+    return new Response(body, { status, headers: { 'Content-Type': 'application/json' } })
+  }
+
+  it('reads an error by its own type when it is not the forced form data', async () => {
+    const response = Response.json({ reason: 'invalid' }, { status: 422 })
+    await expect(fetchRP(response, { detectResponseType: () => 'formData' })).rejects.toMatchObject({
+      name: 'DetailedError',
+      statusCode: 422,
+      detail: { data: { reason: 'invalid' } },
+    })
+  })
+
+  it('keeps the HTTP status when the connection drops mid-body', async () => {
+    const cause = new TypeError('terminated')
+    await expect(fetchRP(brokenResponse(cause, 502))).rejects.toMatchObject({ name: 'DetailedError', statusCode: 502, cause })
+  })
+
+  it('keeps the HTTP status when the body was already read', async () => {
+    const response = Response.json({}, { status: 500 })
+    await response.text()
+    await expect(fetchRP(response)).rejects.toMatchObject({ statusCode: 500, cause: expect.any(TypeError) })
+    await expect(fetchRP(response, { detectResponseType: () => 'formData' })).rejects.toMatchObject({ statusCode: 500 })
+  })
+
+  it('still reports a cancelled request as cancelled', async () => {
+    const abort = new DOMException('Aborted', 'AbortError')
+    await expect(fetchRP(brokenResponse(abort, 502))).rejects.toBe(abort)
+  })
+
+  it('still rejects with the read error on a successful response', async () => {
+    const error = new TypeError('terminated')
+    await expect(fetchRP(brokenResponse(error, 200))).rejects.toBe(error)
+  })
+})
