@@ -49,7 +49,7 @@
     "build": "tsdown",
     "prerelease": "pnpm run check",
     "release:check": "node scripts/check-release-version.mjs",
-    "release:preview": "pnpm dlx changelogen@latest",
+    "release:preview": "changelogen",
     "prepare": "simple-git-hooks 1>&2",
     "prepack": "pnpm run build 1>&2"
   },
@@ -61,6 +61,7 @@
     "@namesmt/utils": "^0.5.21",
     "@types/node": "^22.20.8",
     "@vitest/coverage-v8": "^4.1.12",
+    "changelogen": "0.6.2",
     "eslint": "^9.39.5",
     "lint-staged": "^16.4.0",
     "semver": "^7.8.6",
