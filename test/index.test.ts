@@ -108,3 +108,13 @@ describe('unreadable bodies', () => {
     await expect(fetchRP(brokenResponse(error, 200))).rejects.toBe(error)
   })
 })
+
+it.each([200, 422])('reads HTTP %i from a fetch polyfill without response.body', async (status) => {
+  // whatwg-fetch, which React Native uses, only exposes the body it was built with.
+  const response = Object.defineProperties(Response.json({ id: 1 }, { status }), {
+    body: { value: undefined },
+    _bodyInit: { value: '{"id":1}' },
+  })
+  const result = await fetchRP(response).catch(error => error.detail.data)
+  expect(result).toEqual({ id: 1 })
+})

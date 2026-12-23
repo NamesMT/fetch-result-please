@@ -29,7 +29,9 @@ export async function fetchRP(fetchRes: Awaitable<Response>, options?: FetchRPOp
   const response = await fetchRes
   let data: unknown
   let cause: unknown
-  if (response.body && !nullBodyResponses.has(response.status)) {
+  // whatwg-fetch (React Native) has no `body`, only the `_bodyInit` it was built with.
+  const body = response.body || (response as Response & { _bodyInit?: unknown })._bodyInit
+  if (body && !nullBodyResponses.has(response.status)) {
     const type = (options?.detectResponseType ?? detectResponseType)(response)
     try {
       data = response.ok ? await readBody(response, type) : await readErrorBody(response, type)
