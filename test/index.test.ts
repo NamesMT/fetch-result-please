@@ -58,3 +58,15 @@ it('keeps error details separate from response metadata', async () => {
   await expect(fetchRP(response)).rejects.toMatchObject({ detail: { data: { reason: 'invalid' } } })
   expect(response._data).toBe('original')
 })
+
+it('builds the same error from a response fetchRP already read', async () => {
+  const response = Response.json({ reason: 'invalid' }, { status: 400, statusText: 'Bad Request' })
+  const thrown = await fetchRP(response).catch(error => error)
+  expect(createFetchError(response)).toMatchObject({ statusCode: 400, detail: thrown.detail })
+  expect(createFetchError(response).detail.data).toEqual({ reason: 'invalid' })
+})
+
+it('uses the data ofetch stores on its responses', () => {
+  const response = Object.assign(new Response(null, { status: 400 }), { _data: { reason: 'invalid' } })
+  expect(createFetchError(response).detail.data).toEqual({ reason: 'invalid' })
+})

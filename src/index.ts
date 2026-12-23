@@ -6,6 +6,9 @@ export { Awaitable, DetailedError }
 
 const nullBodyResponses = new Set([101, 204, 205, 304])
 
+// Lets `createFetchError` find the consumed body without writing to the response.
+const parsedData = new WeakMap<Response, unknown>()
+
 export type PossibleResponseTypes = 'arrayBuffer' | 'blob' | 'formData' | 'json' | 'text'
 
 export interface FetchRPOptions {
@@ -28,24 +31,26 @@ export async function fetchRP(fetchRes: Awaitable<Response>, options?: FetchRPOp
   if (response.body && !nullBodyResponses.has(response.status)) {
     const type = (options?.detectResponseType ?? detectResponseType)(response)
     data = type === 'json' ? destr(await response.text()) : await response[type]()
+    parsedData.set(response, data)
   }
 
   if (!response.ok)
-    throw responseError(response, data)
+    throw createFetchError(response)
 
   return data
 }
 
 export function createFetchError(fetchRes?: Response): DetailedError {
-  return responseError(fetchRes, (fetchRes as Response & { _data?: unknown } | undefined)?._data)
-}
-
-function responseError(fetchRes: Response | undefined, data: unknown): DetailedError {
   const statusStr = fetchRes
     ? `${fetchRes.status} ${fetchRes.statusText}`
     : '<no response>'
 
   const message = `${statusStr}`
+
+  // `_data` is where ofetch keeps the parsed body.
+  const data = fetchRes && parsedData.has(fetchRes)
+    ? parsedData.get(fetchRes)
+    : (fetchRes as Response & { _data?: unknown } | undefined)?._data
 
   return new DetailedError(message, {
     statusCode: fetchRes?.status,
