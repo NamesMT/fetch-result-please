@@ -1,6 +1,32 @@
 # Changelog
 
 
+## v0.2.5
+
+[compare changes](https://github.com/NamesMT/fetch-result-please/compare/v0.2.4...v0.2.5)
+
+### 🩹 Fixes
+
+- Restore the error body in createFetchError after fetchRP ([f5a67c4](https://github.com/NamesMT/fetch-result-please/commit/f5a67c4))
+- Keep the HTTP status when an error body cannot be read ([e25a9e6](https://github.com/NamesMT/fetch-result-please/commit/e25a9e6))
+- Read bodies from React Native and whatwg-fetch responses ([ea5e387](https://github.com/NamesMT/fetch-result-please/commit/ea5e387))
+- Rethrow a timeout while an error body is read ([a8c0974](https://github.com/NamesMT/fetch-result-please/commit/a8c0974))
+
+### 📖 Documentation
+
+- Describe error results and correct the workflow triggers ([ae4dcf8](https://github.com/NamesMT/fetch-result-please/commit/ae4dcf8))
+- Correct the Node versions and remove dead pointers ([6c35bd0](https://github.com/NamesMT/fetch-result-please/commit/6c35bd0))
+
+### 🤖 CI
+
+- Check npm provenance metadata and support guarded publish-only retries ([7cb628a](https://github.com/NamesMT/fetch-result-please/commit/7cb628a))
+- Run release checks on pull requests and main with read-only permissions ([f20d9f5](https://github.com/NamesMT/fetch-result-please/commit/f20d9f5))
+
+### ❤️ Contributors
+
+- NamesMT ([@NamesMT](https://github.com/NamesMT))
+- Trung Dang ([@NamesMT](https://github.com/NamesMT))
+
 ## v0.2.4
 
 [compare changes](https://github.com/NamesMT/fetch-result-please/compare/v0.2.3...v0.2.4)
