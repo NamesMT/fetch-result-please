@@ -39,8 +39,8 @@ pnpm run prerelease       # alias of `pnpm run check`
   package.json `source` points here; `exports` / `main` point at the built `dist/`.
 - `test/index.test.ts` — the Vitest suite; imports the source as `#src/index.js`.
 - `tsconfig.json` — strict, `isolatedDeclarations`, `types: ["vitest"]`; `vitest.config.ts` adds coverage.
-- `.github/workflows/` — `quickcheck`, `test-and-codecov`, `typedoc` and `release` are all
-  `workflow_dispatch`-only; `release` is the publish pipeline below.
+- `.github/workflows/` — `quickcheck` runs the full gate on pushes and pull requests to `main`;
+  `test-and-codecov`, `typedoc` and `release` are `workflow_dispatch`-only; `release` is the publish pipeline below.
 - `scripts/` — release helpers used by the release workflow, not by the library.
 
 ## Conventions
