@@ -13,7 +13,6 @@
 [![npm downloads][npm-downloads-src]][npm-downloads-href]
 [![Codecov][codecov-src]][codecov-href]
 [![Bundlejs][bundlejs-src]][bundlejs-href]
-[![TypeDoc][TypeDoc-src]][TypeDoc-href]
 
 * [fetch-result-please ](#fetch-result-please-)
   * [Overview](#overview)
@@ -67,6 +66,8 @@ const blobResult: Blob = await fetchRP(fetchTodo(), { detectResponseType: () => 
 
 Media type detection ignores case and parameters, so `Text/Plain; charset=UTF-8` returns a string. Structured XML types such as `image/svg+xml` also return strings. Parsing consumes the body without adding or overwriting response properties.
 
+A non-ok response rejects with a `DetailedError`: `statusCode` holds the status and `detail.data` the parsed body. If the body cannot be read, `detail.data` is `undefined` and `cause` holds the reason. A request aborted while its body is read rejects with the `AbortError` instead.
+
 ## Releasing
 
 Run `pnpm install` before checking a version locally. Use a higher SemVer without a leading `v` or build metadata. For example, `1.0.0-rc.10` follows `1.0.0-rc.2`.
@@ -111,5 +112,3 @@ Codes are borrowed from [unjs/ofetch](https://github.com/unjs/ofetch), I highly 
 [bundlejs-href]: https://bundlejs.com/?q=fetch-result-please
 [jsDocs-src]: https://img.shields.io/badge/Check_out-jsDocs.io---?labelColor=18181B&color=F0DB4F
 [jsDocs-href]: https://www.jsdocs.io/package/fetch-result-please
-[TypeDoc-src]: https://img.shields.io/badge/Check_out-TypeDoc---?labelColor=18181B&color=F0DB4F
-[TypeDoc-href]: https://namesmt.github.io/fetch-result-please/
