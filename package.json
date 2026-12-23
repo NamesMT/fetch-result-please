@@ -2,7 +2,7 @@
   "name": "fetch-result-please",
   "type": "module",
   "version": "0.2.5",
-  "packageManager": "pnpm@12.4.1",
+  "packageManager": "pnpm@12.30.1",
   "description": "Turn a fetch Response into a typed result: parse JSON, text or bytes by content type, and wrap non-ok responses in a detailed error.",
   "author": "NamesMT <dangquoctrung123@gmail.com>",
   "license": "MIT",
